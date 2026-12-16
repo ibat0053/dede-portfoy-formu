@@ -90,16 +90,22 @@ input:disabled { background: #F0EEE7; color: #888; }
 .notice-summary { background: #FBF9F2; border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 6px; margin: 0 0 8px; font-size: .95rem; }
 .notice-full > summary { cursor: pointer; color: var(--navy-2); font-weight: 600; padding: 6px 0; min-height: 44px; display: flex; align-items: center; }
 .notice-full[open] > summary { margin-bottom: 6px; }
-.notice-full > summary { list-style: none; text-decoration: underline; }
-.notice-full > summary::-webkit-details-marker { display: none; }
-.notice-full > summary::before { content: "▸"; display: inline-block; width: 1.1em; transition: transform .15s; text-decoration: none; }
-.notice-full[open] > summary::before { transform: rotate(90deg); }
+.notice-full > summary, .share-help > summary { list-style: none; text-decoration: underline; }
+.notice-full > summary::-webkit-details-marker, .share-help > summary::-webkit-details-marker { display: none; }
+.notice-full > summary::before, .share-help > summary::before { content: "▸"; display: inline-block; width: 1.1em; transition: transform .15s; text-decoration: none; }
+.notice-full[open] > summary::before, .share-help[open] > summary::before { transform: rotate(90deg); }
 .notice-text { white-space: pre-wrap; max-height: 220px; overflow: auto; border: 1px solid var(--line); padding: 10px 12px; border-radius: 8px; background: #FBF9F2; font-size: .9rem; }
 .notice-version { font-size: .8rem; color: var(--muted); }
 .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; margin-top: 8px; }
 
 .result .pno { font-size: 1.1rem; }
 .share-box { display: grid; gap: 10px; margin: 14px 0; }
+.btn.big { font-size: 1.15rem; padding: 16px 18px; min-height: 58px; width: 100%; }
+.share-steps { margin: 0; padding-left: 22px; color: var(--text); font-size: .95rem; }
+.share-steps li { margin: 2px 0; }
+.share-help { border-top: 1px solid var(--line); margin: 8px 0 14px; padding-top: 6px; }
+.share-help > summary { cursor: pointer; color: var(--navy-2); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.share-help ol { padding-left: 22px; display: grid; gap: 8px; }
 .share-fallback { background: #FFF8E1; border: 1px solid #E5D28A; border-radius: 8px; padding: 8px 12px; }
 .wa-note { font-size: .85rem; color: var(--muted); margin: 0; }
 .files ul { padding-left: 20px; }

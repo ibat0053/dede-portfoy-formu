@@ -488,18 +488,18 @@
         navigator.canShare({ files: [new File(["x"], "test.zip", { type: "application/zip" })] }));
     } catch (_) { return false; }
   }
+  function showShareHelp() { $("#share-fallback").hidden = false; $("#share-help").open = true; }
   async function share() {
     try {
-      const f = await fetchFile(state.record.zip_name);
-      const data = { files: [f], title: state.record.portfolio_no, text: shareText() };
-      if (!navigator.canShare(data)) {           // bazı cihazlar ZIP kabul etmez → PDF dene
-        const pdf = await fetchFile("form.pdf");
-        data.files = [pdf];
-        if (!navigator.canShare(data)) { $("#share-fallback").hidden = false; return; }
-      }
-      await navigator.share(data);               // kullanıcı paylaşım ekranında uygulamayı ve kişiyi kendisi seçer
+      const [pdf, zip] = await Promise.all([fetchFile("form.pdf"), fetchFile(state.record.zip_name)]);
+      const data = { files: [pdf, zip], title: state.record.portfolio_no, text: shareText() };
+      // Bazı cihazlar çoklu dosya veya ZIP kabul etmez: PDF+ZIP → yalnız ZIP → yalnız PDF
+      if (!navigator.canShare(data)) data.files = [zip];
+      if (!navigator.canShare(data)) data.files = [pdf];
+      if (!navigator.canShare(data)) { showShareHelp(); return; }
+      await navigator.share(data);               // kullanıcı paylaşım ekranında WhatsApp'ı ve kişiyi kendisi seçer
     } catch (e) {
-      if (e.name !== "AbortError") { $("#share-fallback").hidden = false; notify("Paylaşım açılamadı; ZIP indirip WhatsApp'ta elle ekleyin.", true); }
+      if (e.name !== "AbortError") { showShareHelp(); notify("Paylaşım açılamadı; ZIP indirip WhatsApp'ta elle ekleyin.", true); }
     }
   }
   const shareText = () => `Merhaba, ${state.record.portfolio_no} numaralı portföy formumu (sürüm ${state.record.revision}) ekte gönderiyorum.`;
@@ -513,8 +513,9 @@
     $("#res-pno").textContent = rec.portfolio_no;
     $("#res-rev").textContent = String(rec.revision).padStart(3, "0");
     const can = canShareFiles();
-    $("#btn-share").hidden = !can;
+    $("#share-main").hidden = !can;              // tek ana yol: WhatsApp ile gönder
     $("#share-fallback").hidden = can;
+    $("#share-help").open = !can;                // paylaşım yoksa yedek adımlar açık gelir
     const num = (state.meta.whatsapp_number || "").replace(/^\+/, "");
     $("#wa-link").href = `https://wa.me/${num}?text=${encodeURIComponent(shareText())}`;
     $("#wa-note").textContent = num ? `Alıcı: +${num}. Bağlantı yalnız sohbeti açar; dosyayı siz ekler ve siz gönderirsiniz.`

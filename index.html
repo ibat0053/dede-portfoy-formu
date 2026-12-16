@@ -98,28 +98,31 @@
   <section id="result" class="result" hidden aria-labelledby="result-title">
     <h2 id="result-title" tabindex="-1">Kaydınız alındı</h2>
     <p class="pno">Portföy no: <strong id="res-pno"></strong> · Sürüm <span id="res-rev"></span></p>
-    <p>Dosyalarınız hazır. Formu <strong>kendiniz</strong> WhatsApp ile gönderin; hiçbir mesaj otomatik gönderilmez.</p>
-    <div class="share-box">
-      <button type="button" class="btn gold" id="btn-share" hidden>Dosyaları paylaş (WhatsApp vb.)</button>
-      <button type="button" class="btn primary" id="btn-zip">ZIP paketini indir</button>
-      <div id="share-fallback" class="share-fallback" hidden>
-        <p><strong>Bu tarayıcı dosya paylaşımını desteklemiyor.</strong> Şu adımları izleyin:</p>
-        <ol>
-          <li>“ZIP paketini indir” ile dosyayı cihazınıza kaydedin.</li>
-          <li>Aşağıdaki bağlantıyla WhatsApp sohbetini açın.</li>
-          <li>Ataç simgesiyle indirdiğiniz ZIP (veya PDF) dosyasını ekleyin ve <strong>gönder</strong>e siz basın.</li>
-        </ol>
-      </div>
-      <a class="btn secondary" id="wa-link" target="_blank" rel="noopener noreferrer">WhatsApp sohbetini aç</a>
-      <p class="wa-note" id="wa-note"></p>
+    <div class="share-box" id="share-main">
+      <button type="button" class="btn gold big" id="btn-share">WhatsApp ile gönder</button>
+      <ol class="share-steps">
+        <li>Açılan menüden <strong>WhatsApp</strong>'ı seçin.</li>
+        <li>Kişi listesinden <strong>işletme yetkilisini</strong> seçin.</li>
+        <li><strong>Gönder</strong>'e basın. PDF (okumak için) ve ZIP (arşiv için) birlikte gider.</li>
+      </ol>
     </div>
-    <details class="files">
-      <summary>Dosyaları ayrı ayrı indir</summary>
-      <ul>
-        <li><button type="button" class="linklike" data-file="form.pdf">Form (PDF)</button></li>
-        <li><button type="button" class="linklike" data-file="data.json">Veri (JSON)</button></li>
-        <li><button type="button" class="linklike" data-file="manifest.json">Bütünlük manifesti (SHA256)</button></li>
-      </ul>
+    <details class="share-help" id="share-help">
+      <summary>Gönderemiyorsanız</summary>
+      <p id="share-fallback" class="share-fallback" hidden><strong>Bu telefon doğrudan paylaşımı desteklemiyor.</strong> Aşağıdaki adımlarla gönderin.</p>
+      <ol>
+        <li><button type="button" class="btn primary small" id="btn-zip">ZIP paketini indir</button></li>
+        <li><a class="btn secondary small" id="wa-link" target="_blank" rel="noopener noreferrer">WhatsApp sohbetini aç</a></li>
+        <li>Ataç simgesiyle indirdiğiniz ZIP dosyasını ekleyin ve <strong>gönder</strong>e siz basın.</li>
+      </ol>
+      <p class="wa-note" id="wa-note"></p>
+      <details class="files">
+        <summary>Dosyaları ayrı ayrı indir</summary>
+        <ul>
+          <li><button type="button" class="linklike" data-file="form.pdf">Form (PDF)</button></li>
+          <li><button type="button" class="linklike" data-file="data.json">Veri (JSON)</button></li>
+          <li><button type="button" class="linklike" data-file="manifest.json">Bütünlük manifesti (SHA256)</button></li>
+        </ul>
+      </details>
     </details>
     <p class="hint">Bilgilerde hata varsa düzeltme yapabilirsiniz; ilk kayıt değişmez, yeni sürüm oluşur.</p>
     <button type="button" class="btn secondary" id="btn-revise">Düzeltme yap (yeni sürüm)</button>
