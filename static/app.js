@@ -542,6 +542,9 @@
     catch (e) { notify("Form yüklenemedi. Lütfen sayfayı yenileyin.", true); return; }
     buildCards();
     $("#notice-text").textContent = state.meta.notice.text;
+    $("#notice-summary").textContent = state.meta.notice.summary || "";
+    $("#notice-summary").hidden = !state.meta.notice.summary;
+    if (!state.meta.notice.summary) $("#notice-full").open = true;   // özet yoksa tam metin doğrudan görünür
     $("#notice-version").textContent = state.meta.notice.version;
     $("#btn-next").addEventListener("click", next);
     $("#btn-back").addEventListener("click", back);
