@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B1F3A">
+<title>DEDE GAYRİMENKUL — Portföy Kayıt Formu</title>
+<link rel="icon" type="image/png" href="brand/logo-isaret.png">
+<link rel="apple-touch-icon" href="brand/logo-isaret.png">
+<link rel="stylesheet" href="static/style.css">
+<script src="static/local.js" defer></script>
+<script src="static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="site-header">
+  <div class="brand">
+    <img src="brand/logo-acik.png" alt="DEDE GAYRİMENKUL" class="logo">
+  </div>
+  <p class="tagline">Dijital Portföy Kayıt Formu</p>
+</header>
+
+
+<main id="main" tabindex="-1">
+  <div id="notice-bar" class="notice-bar" role="status" aria-live="polite" hidden></div>
+
+  <nav class="progress" aria-label="Form adımları">
+    <ol id="progress-list">
+      <li data-step="1"><span class="dot">1</span><span class="lbl">İşlem ve tür</span></li>
+      <li data-step="2"><span class="dot">2</span><span class="lbl">Konum</span></li>
+      <li data-step="3"><span class="dot">3</span><span class="lbl">Özellikler</span></li>
+      <li data-step="4"><span class="dot">4</span><span class="lbl">Fiyat ve iletişim</span></li>
+      <li data-step="5"><span class="dot">5</span><span class="lbl">Kontrol ve gönderim</span></li>
+    </ol>
+    <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+    <p id="progress-text" class="sr-progress" aria-live="polite"></p>
+  </nav>
+
+  <form id="portfolio-form" novalidate autocomplete="on">
+    <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden></div>
+
+    <section class="step" data-step="1" aria-labelledby="h1">
+      <h2 id="h1" tabindex="-1">1. İşlem ve mülk türü</h2>
+      <fieldset class="cards" id="fs-transaction">
+        <legend>İşlem türü <span class="req" aria-hidden="true">*</span></legend>
+        <div class="card-group" id="grp-transaction"></div>
+        <p class="field-error" id="err-transaction"></p>
+      </fieldset>
+      <fieldset class="cards" id="fs-property_type">
+        <legend>Mülk türü <span class="req" aria-hidden="true">*</span></legend>
+        <div class="card-group" id="grp-property_type"></div>
+        <p class="field-error" id="err-property_type"></p>
+      </fieldset>
+    </section>
+
+    <section class="step" data-step="2" aria-labelledby="h2" hidden>
+      <h2 id="h2" tabindex="-1">2. Konum</h2>
+      <div class="fields" id="fields-2"></div>
+    </section>
+
+    <section class="step" data-step="3" aria-labelledby="h3" hidden>
+      <h2 id="h3" tabindex="-1">3. Teknik özellikler</h2>
+      <p class="hint">Bilmediğiniz bilgiler için “Bilinmiyor” seçebilirsiniz.</p>
+      <div class="fields" id="fields-3"></div>
+    </section>
+
+    <section class="step" data-step="4" aria-labelledby="h4" hidden>
+      <h2 id="h4" tabindex="-1">4. Fiyat ve iletişim</h2>
+      <div class="fields" id="fields-4"></div>
+    </section>
+
+    <section class="step" data-step="5" aria-labelledby="h5" hidden>
+      <h2 id="h5" tabindex="-1">5. Kontrol ve gönderim</h2>
+      <div id="summary" class="summary"></div>
+      <h3>Kişisel verilerin korunması</h3>
+      <div id="notice-text" class="notice-text" tabindex="0" aria-label="Aydınlatma metni"></div>
+      <p class="notice-version">Metin sürümü: <span id="notice-version"></span></p>
+      <label class="check">
+        <input type="checkbox" id="notice_ack" aria-describedby="err-notice_ack">
+        <span>Mülk sahibi bu aydınlatma metni hakkında bilgilendirildi. (Bu onay açık rıza yerine geçmez.)</span>
+      </label>
+      <p class="field-error" id="err-notice_ack"></p>
+    </section>
+
+    <div class="nav-buttons" id="nav-buttons">
+      <button type="button" class="btn secondary" id="btn-back">‹ Geri</button>
+      <button type="button" class="btn primary" id="btn-next">İleri ›</button>
+      <button type="submit" class="btn gold" id="btn-submit" hidden>Formu gönder</button>
+    </div>
+  </form>
+
+  <section id="result" class="result" hidden aria-labelledby="result-title">
+    <h2 id="result-title" tabindex="-1">Kaydınız alındı</h2>
+    <p class="pno">Portföy no: <strong id="res-pno"></strong> · Sürüm <span id="res-rev"></span></p>
+    <p>Dosyalarınız hazır. Formu <strong>kendiniz</strong> WhatsApp ile gönderin; hiçbir mesaj otomatik gönderilmez.</p>
+    <div class="share-box">
+      <button type="button" class="btn gold" id="btn-share" hidden>Dosyaları paylaş (WhatsApp vb.)</button>
+      <button type="button" class="btn primary" id="btn-zip">ZIP paketini indir</button>
+      <div id="share-fallback" class="share-fallback" hidden>
+        <p><strong>Bu tarayıcı dosya paylaşımını desteklemiyor.</strong> Şu adımları izleyin:</p>
+        <ol>
+          <li>“ZIP paketini indir” ile dosyayı cihazınıza kaydedin.</li>
+          <li>Aşağıdaki bağlantıyla WhatsApp sohbetini açın.</li>
+          <li>Ataç simgesiyle indirdiğiniz ZIP (veya PDF) dosyasını ekleyin ve <strong>gönder</strong>e siz basın.</li>
+        </ol>
+      </div>
+      <a class="btn secondary" id="wa-link" target="_blank" rel="noopener noreferrer">WhatsApp sohbetini aç</a>
+      <p class="wa-note" id="wa-note"></p>
+    </div>
+    <details class="files">
+      <summary>Dosyaları ayrı ayrı indir</summary>
+      <ul>
+        <li><button type="button" class="linklike" data-file="form.pdf">Form (PDF)</button></li>
+        <li><button type="button" class="linklike" data-file="data.json">Veri (JSON)</button></li>
+        <li><button type="button" class="linklike" data-file="manifest.json">Bütünlük manifesti (SHA256)</button></li>
+      </ul>
+    </details>
+    <p class="hint">Bilgilerde hata varsa düzeltme yapabilirsiniz; ilk kayıt değişmez, yeni sürüm oluşur.</p>
+    <button type="button" class="btn secondary" id="btn-revise">Düzeltme yap (yeni sürüm)</button>
+    <button type="button" class="btn linklike" id="btn-new">Yeni form başlat</button>
+  </section>
+
+  <aside class="resume" id="resume-box" hidden>
+    <p id="resume-intro"><strong>Kaldığınız yerden devam etmek için</strong> bu bağlantıyı saklayın (kimseyle paylaşmayın):</p>
+    <div class="resume-row">
+      <input type="text" id="resume-link" readonly aria-label="Devam bağlantısı">
+      <button type="button" class="btn secondary small" id="btn-copy">Kopyala</button>
+    </div>
+    <p class="save-state" id="save-state" aria-live="polite"></p>
+  </aside>
+</main>
+<footer class="site-footer">
+  <p>DEDE GAYRİMENKUL · Baruthane Mah. Teyyareci Mehmet Ali Cad. No:179/B Yıldırım/Bursa · Bilgiler yalnız portföy değerlendirmesi için kullanılır.</p>
+</footer>
+</body>
+</html>
