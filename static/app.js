@@ -103,7 +103,7 @@
       input.addEventListener("change", () => onAddressChange(n, input.value));
     } else if (f.type === "select" || f.type === "tristate") {
       input = el("select", common, el("option", { value: "", text: "Seçiniz" }));
-      for (const o of f.options) input.append(el("option", { value: o, text: o }));
+      for (const o of f.options) input.append(el("option", { value: o, text: n === "para_birimi" ? curLabel(o) : o }));
       input.value = value;
       input.addEventListener("change", () => setField(n, input.value));
     } else if (f.type === "textarea") {
@@ -112,7 +112,7 @@
       input.addEventListener("input", () => setField(n, input.value));
     } else {
       const attrs = { ...common, type: "text" };
-      if (f.type === "decimal") Object.assign(attrs, { inputmode: "decimal", autocomplete: "off" });
+      if (f.type === "decimal") Object.assign(attrs, { inputmode: MONEY_INPUT.has(n) ? "numeric" : "decimal", autocomplete: "off" });
       if (f.type === "integer") Object.assign(attrs, { inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" });
       if (f.type === "tel") Object.assign(attrs, { type: "tel", inputmode: "tel", autocomplete: "tel" });
       if (f.type === "date") attrs.type = "date";
@@ -120,8 +120,13 @@
       if (n === "sahip_ad_soyad") attrs.autocomplete = "name";
       if (f.type === "floor") attrs.list = `dl-${n}`;
       input = el("input", attrs);
-      input.value = value;
-      input.addEventListener("input", () => setField(n, input.value));
+      if (MONEY_INPUT.has(n)) {           // fiyat yazılırken binlik noktalar: 1.250.000
+        input.value = groupMoney(String(value));
+        input.addEventListener("input", () => { liveGroup(input); setField(n, input.value); });
+      } else {
+        input.value = value;
+        input.addEventListener("input", () => setField(n, input.value));
+      }
     }
     wrap.append(input);
     if (f.type === "floor") {
@@ -311,6 +316,30 @@
     goto(step, false);
   });
 
+  // ---------- para alanları: canlı binlik ayırıcı ----------
+  const MONEY_INPUT = new Set(["fiyat", "aidat", "depozito", "kira_getirisi"]);
+  const curLabel = (c) => ({ TRY: "TL" })[c] || c || "";  // kayıtta TRY kalır, ekranda TL
+  // "1250000" → "1.250.000"; virgülden sonrası (kuruş) en çok 2 hane. Sunucu/yerel doğrulama bu biçimi zaten kabul eder.
+  function groupMoney(raw) {
+    const t = String(raw).replace(/[^0-9,]/g, "");
+    if (!t) return "";
+    const i = t.indexOf(",");
+    let whole = (i < 0 ? t : t.slice(0, i)).replace(/^0+(?=\d)/, "");
+    const frac = i < 0 ? null : t.slice(i + 1).replace(/,/g, "").slice(0, 2);
+    whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return frac === null ? whole : `${whole || "0"},${frac}`;
+  }
+  function liveGroup(input) {
+    const before = input.value, caret = input.selectionStart ?? before.length;
+    const digitsLeft = before.slice(0, caret).replace(/[^0-9,]/g, "").length;
+    const after = groupMoney(before);
+    if (after === before) return;
+    input.value = after;
+    let pos = 0, seen = 0;                   // imleç aynı rakamın arkasında kalsın
+    while (pos < after.length && seen < digitsLeft) { if (/[0-9,]/.test(after[pos])) seen++; pos++; }
+    try { input.setSelectionRange(pos, pos); } catch (_) { /* bazı tarayıcılar */ }
+  }
+
   // ---------- özet ----------
   function displayValue(n) {
     const v = state.fields[n];
@@ -320,7 +349,8 @@
     let s = String(v);
     if (f.type === "decimal" || f.type === "integer") { const num = parseTr(s); if (num !== null) s = num; }
     if (f.unit && (f.type === "decimal" || f.type === "integer")) s += ` ${f.unit}`;
-    if (n === "fiyat" || n === "depozito") s += ` ${state.fields.para_birimi || ""}`;
+    if (n === "fiyat" || n === "depozito") s += ` ${curLabel(state.fields.para_birimi)}`;
+    if (n === "para_birimi") s = curLabel(s);
     if (n === "mahalle" && state.status.mahalle === "manuel") s += " (manuel giriş)";
     if (f.type === "date") { const [y, m, d] = s.split("-"); s = `${d}.${m}.${y}`; }
     return s;
@@ -523,14 +553,6 @@
     $("#result-title").focus();
   }
 
-  function startRevision() {
-    state.revising = true;
-    $("#result").hidden = true;
-    $("#portfolio-form").hidden = false;
-    $(".progress").hidden = false;
-    notify(`Düzeltme modu: ${state.record.portfolio_no}. Gönderdiğinizde yeni sürüm oluşur; ilk sürüm değişmez.`);
-    goto(1);
-  }
   function newForm() {
     if (!confirm("Yeni boş form başlatılsın mı? Mevcut kaydınızın dosyalarını indirdiğinizden emin olun.")) return;
     forgetToken();
@@ -557,7 +579,6 @@
     $("#btn-zip").addEventListener("click", () => download(state.record.zip_name));
     $("#btn-share").addEventListener("click", share);
     document.querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => download(b.dataset.file)));
-    $("#btn-revise").addEventListener("click", startRevision);
     $("#btn-new").addEventListener("click", newForm);
     $("#btn-copy").addEventListener("click", async () => {
       const i = $("#resume-link");

@@ -356,6 +356,7 @@ window.DEDE_LOCAL = (() => {
 
   // Türkçe gösterim (app/formatting.py ile aynı)
   const MONEY = new Set(["fiyat", "aidat", "depozito", "kira_getirisi"]);
+  const curLabel = (c) => ({ TRY: "TL" })[c] || c || "";  // kayıtta TRY, gösterimde TL
   const SECTIONS = { 2: "Konum", 3: "Teknik özellikler", 4: "Fiyat ve iletişim" };
   function trNumber(v) {
     let s = String(v), sign = "";
@@ -375,13 +376,13 @@ window.DEDE_LOCAL = (() => {
     if (f.type === "decimal" || f.type === "integer") {
       const t = trNumber(value);
       if (MONEY.has(name)) {
-        const cur = name === "aidat" || name === "kira_getirisi" ? "TL" : env.fields.para_birimi || "";
+        const cur = name === "aidat" || name === "kira_getirisi" ? "TL" : curLabel(env.fields.para_birimi);
         return `${t} ${cur}`.trim();
       }
       return `${t} ${f.unit || ""}`.trim();
     }
     if (f.type === "date") { const [y, m, d] = String(value).split("-"); return `${d}.${m}.${y}`; }
-    let text = String(value);
+    let text = name === "para_birimi" ? curLabel(value) : String(value);
     if (name === "mahalle" && st === "manuel") text += " (manuel giriş)";
     return text;
   }
