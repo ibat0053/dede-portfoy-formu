@@ -97,7 +97,7 @@
 
   <section id="result" class="result" hidden aria-labelledby="result-title">
     <h2 id="result-title" tabindex="-1">Kaydınız alındı</h2>
-    <p class="pno">Portföy no: <strong id="res-pno"></strong> · Sürüm <span id="res-rev"></span></p>
+    <p class="pno">Portföy no: <strong id="res-pno"></strong></p>
     <div class="share-box" id="share-main">
       <button type="button" class="btn gold big" id="btn-share">WhatsApp ile gönder</button>
       <ol class="share-steps">
@@ -113,6 +113,7 @@
         <li><button type="button" class="btn primary small" id="btn-zip">ZIP paketini indir</button></li>
         <li><a class="btn secondary small" id="wa-link" target="_blank" rel="noopener noreferrer">WhatsApp sohbetini aç</a></li>
         <li>Ataç simgesiyle indirdiğiniz ZIP dosyasını ekleyin ve <strong>gönder</strong>e siz basın.</li>
+        <li><button type="button" class="btn secondary small" id="btn-sent">Gönderdim</button></li>
       </ol>
       <p class="wa-note" id="wa-note"></p>
       <details class="files">
@@ -126,6 +127,14 @@
     </details>
     <p class="hint">Yanlış gönderdiyseniz: “Yeni form başlat” ile formu yeniden doldurup gönderin ve işletme yetkilisine yanlış kaydın portföy numarasını bildirin.</p>
     <button type="button" class="btn linklike" id="btn-new">Yeni form başlat</button>
+  </section>
+
+  <section id="sent" class="result sent" hidden aria-labelledby="sent-title">
+    <div class="sent-check" aria-hidden="true">✓</div>
+    <h2 id="sent-title" tabindex="-1">Gönderildi</h2>
+    <p class="pno">Portföy no: <strong id="sent-pno"></strong></p>
+    <p class="sent-note">Kayıt işletme yetkilisine WhatsApp ile gönderildi.</p>
+    <button type="button" class="btn gold big" id="btn-new-sent">Yeni form başlat</button>
   </section>
 
   <aside class="resume" id="resume-box" hidden>

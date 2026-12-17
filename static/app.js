@@ -444,6 +444,7 @@
       if (d.status === "submitted" && d.records.length) {
         state.submittedStatus = "submitted";
         showResult(d.records[d.records.length - 1]);
+        if (localStorage.getItem(SENT_KEY) === state.record.portfolio_no) showSent();  // zaten gönderilmiş
       } else {
         notify("Taslağınız geri yüklendi. Kaldığınız yerden devam edebilirsiniz.");
         showResume(d.expires_at);
@@ -528,11 +529,32 @@
       if (!navigator.canShare(data)) data.files = [pdf];
       if (!navigator.canShare(data)) { showShareHelp(); return; }
       await navigator.share(data);               // kullanıcı paylaşım ekranında WhatsApp'ı ve kişiyi kendisi seçer
+      showSent();                                // paylaşım tamamlandı (vazgeçilirse AbortError → bu ekranda kalır)
     } catch (e) {
       if (e.name !== "AbortError") { showShareHelp(); notify("Paylaşım açılamadı; ZIP indirip WhatsApp'ta elle ekleyin.", true); }
     }
   }
-  const shareText = () => `Merhaba, ${state.record.portfolio_no} numaralı portföy formumu (sürüm ${state.record.revision}) ekte gönderiyorum.`;
+  const shareText = () => `Merhaba, ${state.record.portfolio_no} numaralı portföy formumu ekte gönderiyorum.`;
+
+  // Gönderildi ekranı: paylaşımdan sonra; sayfa yeniden açılınca da bu ekran gelir. Boş form yalnız düğmeyle açılır.
+  const SENT_KEY = "dede_sent_pno";
+  function showSent() {
+    const pno = state.record ? state.record.portfolio_no : localStorage.getItem(SENT_KEY);
+    if (pno) localStorage.setItem(SENT_KEY, pno);
+    $("#portfolio-form").hidden = true;
+    $(".progress").hidden = true;
+    $("#resume-box").hidden = true;
+    $("#result").hidden = true;
+    $("#sent").hidden = false;
+    $("#sent-pno").textContent = pno || "";
+    window.scrollTo(0, 0);
+    $("#sent-title").focus();
+  }
+  function startFresh() {
+    forgetToken();
+    localStorage.removeItem(SENT_KEY);
+    location.href = location.pathname;
+  }
 
   function showResult(rec) {
     state.record = rec;
@@ -541,7 +563,6 @@
     $("#resume-box").hidden = true;
     $("#result").hidden = false;
     $("#res-pno").textContent = rec.portfolio_no;
-    $("#res-rev").textContent = String(rec.revision).padStart(3, "0");
     const can = canShareFiles();
     $("#share-main").hidden = !can;              // tek ana yol: WhatsApp ile gönder
     $("#share-fallback").hidden = can;
@@ -554,9 +575,8 @@
   }
 
   function newForm() {
-    if (!confirm("Yeni boş form başlatılsın mı? Mevcut kaydınızın dosyalarını indirdiğinizden emin olun.")) return;
-    forgetToken();
-    location.href = location.pathname;
+    if (!confirm("Yeni boş form başlatılsın mı? Mevcut kaydınızı WhatsApp ile gönderdiğinizden emin olun.")) return;
+    startFresh();
   }
 
   // ---------- başlangıç ----------
@@ -580,6 +600,8 @@
     $("#btn-share").addEventListener("click", share);
     document.querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => download(b.dataset.file)));
     $("#btn-new").addEventListener("click", newForm);
+    $("#btn-new-sent").addEventListener("click", startFresh);
+    $("#btn-sent").addEventListener("click", showSent);
     $("#btn-copy").addEventListener("click", async () => {
       const i = $("#resume-link");
       try { await navigator.clipboard.writeText(i.value); $("#save-state").textContent = "Bağlantı kopyalandı."; }
