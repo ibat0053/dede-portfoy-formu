@@ -247,6 +247,27 @@
       else if ((f.type === "integer") && f.min !== undefined && Number(v) < f.min) errors[n] = `En az ${f.min} olmalı.`;
       else if ((f.type === "integer") && f.max !== undefined && Number(v) > f.max) errors[n] = `En fazla ${f.max} olabilir.`;
     }
+    // Alanlar arası kurallar (ör. net ≤ brüt) aynı adımda gösterilir; "Formu gönder"e kadar beklenmez
+    const num = (x) => {
+      let s = String(x ?? "").replace(/\s/g, "");
+      if (!s || state.status === undefined) return null;
+      if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+      else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+      const v = Number(s);
+      return Number.isFinite(v) ? v : null;
+    };
+    const inCombo = new Set(combo());
+    for (const r of state.meta.cross_rules || []) {
+      if (!inCombo.has(r.a) || !inCombo.has(r.b) || errors[r.a] || errors[r.b]) continue;
+      if (fdef(r.a).step !== step && fdef(r.b).step !== step) continue;
+      if (state.status[r.a] === "bilinmiyor" || state.status[r.b] === "bilinmiyor") continue;
+      const va = String(state.fields[r.a] ?? "").trim(), vb = String(state.fields[r.b] ?? "").trim();
+      if (!va || !vb) continue;
+      let bad = false;
+      if (r.rule === "lte") { const a = num(va), b = num(vb); bad = a !== null && b !== null && a > b; }
+      else if (r.rule === "floor_lte" && /^\d+$/.test(va) && /^\d+$/.test(vb)) bad = Number(va) > Number(vb);
+      if (bad) errors[fdef(r.a).step === step ? r.a : r.b] = r.message;
+    }
     return errors;
   }
 

@@ -182,7 +182,7 @@ window.DEDE_LOCAL = (() => {
       }
     }
     await validateAddress(clean, rawStatus, status, errors);
-    for (const r of M.cross_rules) {
+    for (const r of (partial ? [] : M.cross_rules)) {   // taslakta uygulanmaz: yazılan değer korunur
       if (!(r.a in clean) || !(r.b in clean)) continue;
       const va = clean[r.a], vb = clean[r.b];
       if (r.rule === "lte" && va !== null && vb !== null && Number(va) > Number(vb)) { if (!errors[r.a]) errors[r.a] = r.message; }
