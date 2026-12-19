@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0B1F3A">
@@ -98,6 +98,10 @@
   <section id="result" class="result" hidden aria-labelledby="result-title">
     <h2 id="result-title" tabindex="-1">Kaydınız alındı</h2>
     <p class="pno">Portföy no: <strong id="res-pno"></strong></p>
+    <div class="share-box" id="direct-box" hidden>
+      <p class="direct-state" id="direct-state" role="status" aria-live="polite">İşletmeye gönderiliyor…</p>
+      <button type="button" class="btn gold big" id="btn-direct" hidden>Tekrar dene</button>
+    </div>
     <div class="share-box" id="share-main">
       <button type="button" class="btn gold big" id="btn-share">WhatsApp ile gönder</button>
       <ol class="share-steps">
@@ -133,7 +137,7 @@
     <div class="sent-check" aria-hidden="true">✓</div>
     <h2 id="sent-title" tabindex="-1">Gönderildi</h2>
     <p class="pno">Portföy no: <strong id="sent-pno"></strong></p>
-    <p class="sent-note">Kayıt işletme yetkilisine WhatsApp ile gönderildi.</p>
+    <p class="sent-note" id="sent-note">Kayıt işletme yetkilisine WhatsApp ile gönderildi.</p>
     <button type="button" class="btn gold big" id="btn-new-sent">Yeni form başlat</button>
   </section>
 

@@ -536,9 +536,55 @@
   }
   const shareText = () => `Merhaba, ${state.record.portfolio_no} numaralı portföy formumu ekte gönderiyorum.`;
 
+  // ---------- doğrudan gönderim (D51): paket → işletmenin Google hesabı; WhatsApp yalnız yedek ----------
+  const DIRECT_KEY = "dede_direct_ok";
+  let directBusy = false, directRetry = null;
+  async function b64(blob) {
+    const u8 = new Uint8Array(await blob.arrayBuffer());
+    let s = "";
+    for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function summaryText(rec) {
+    const env = rec.envelope || {}, f = env.fields || {}, m = state.meta;
+    const parts = [m.transactions && m.transactions[env.transaction], m.property_types && m.property_types[env.property_type]]
+      .filter(Boolean).join(" ");
+    return [parts, f.mahalle].filter(Boolean).join(" – ");
+  }
+  async function sendDirect() {
+    const url = state.meta && state.meta.send_url;
+    if (!url || directBusy || !state.record) return;
+    directBusy = true;
+    const st = $("#direct-state"), btn = $("#btn-direct");
+    st.textContent = "İşletmeye gönderiliyor…"; st.classList.remove("err"); btn.hidden = true;
+    try {
+      const rec = state.record;
+      const [pdf, zip] = await Promise.all([fetchFile("form.pdf"), fetchFile(rec.zip_name)]);
+      const body = JSON.stringify({ tip: "portfoy", ad: rec.zip_name, zip: await b64(zip), pdf: await b64(pdf), ozet: summaryText(rec) });
+      const ctl = new AbortController(), zt = setTimeout(() => ctl.abort(), 90000);
+      // text/plain gövde: ön kontrol (CORS preflight) olmaz; Apps Script doğrudan alır
+      const r = await fetch(url, { method: "POST", body, signal: ctl.signal });
+      clearTimeout(zt);
+      const j = await r.json();
+      if (!j || j.ok !== true || j.kaydedildi !== true || j.ad !== rec.zip_name) throw new Error(j && j.hata || "kayit");
+      localStorage.setItem(DIRECT_KEY, rec.zip_name);
+      showSent("Kayıt işletmeye gönderildi. Ayrıca bir şey yapmanız gerekmez.");
+    } catch (e) {
+      st.textContent = navigator.onLine === false
+        ? "İnternet yok. Bağlantı gelince kendiliğinden yeniden denenecek; isterseniz “Tekrar dene”ye basın."
+        : "Gönderilemedi. Kayıt bu telefonda saklı; dakikada bir kendiliğinden yeniden denenecek. “Tekrar dene”ye de basabilirsiniz.";
+      st.classList.add("err"); btn.hidden = false;
+      clearTimeout(directRetry);
+      directRetry = setTimeout(sendDirect, 60000);
+    } finally { directBusy = false; }
+  }
+
   // Gönderildi ekranı: paylaşımdan sonra; sayfa yeniden açılınca da bu ekran gelir. Boş form yalnız düğmeyle açılır.
   const SENT_KEY = "dede_sent_pno";
-  function showSent() {
+  function showSent(note) {
+    if (typeof note === "string") $("#sent-note").textContent = note;
+    else if (localStorage.getItem(DIRECT_KEY) && state.record && localStorage.getItem(DIRECT_KEY) === state.record.zip_name)
+      $("#sent-note").textContent = "Kayıt işletmeye gönderildi. Ayrıca bir şey yapmanız gerekmez.";
     const pno = state.record ? state.record.portfolio_no : localStorage.getItem(SENT_KEY);
     if (pno) localStorage.setItem(SENT_KEY, pno);
     $("#portfolio-form").hidden = true;
@@ -553,6 +599,7 @@
   function startFresh() {
     forgetToken();
     localStorage.removeItem(SENT_KEY);
+    localStorage.removeItem(DIRECT_KEY);
     location.href = location.pathname;
   }
 
@@ -572,10 +619,17 @@
     $("#wa-note").textContent = num ? `Alıcı: +${num}. Bağlantı yalnız sohbeti açar; dosyayı siz ekler ve siz gönderirsiniz.`
       : "Alıcı numarası tanımlı değil; sohbeti açınca kişiyi kendiniz seçin. Mesaj otomatik gönderilmez.";
     $("#result-title").focus();
+    const direct = !!(state.meta && state.meta.send_url);
+    $("#direct-box").hidden = !direct;
+    if (direct) {                                // yalnız doğrudan gönderim (WhatsApp yolu yok, kullanıcı kararı)
+      $("#share-main").hidden = true;
+      $("#share-help").hidden = true;
+      if (localStorage.getItem(DIRECT_KEY) !== rec.zip_name) sendDirect();
+    }
   }
 
   function newForm() {
-    if (!confirm("Yeni boş form başlatılsın mı? Mevcut kaydınızı WhatsApp ile gönderdiğinizden emin olun.")) return;
+    if (!confirm("Yeni boş form başlatılsın mı? Mevcut kaydın gönderildiğinden emin olun.")) return;
     startFresh();
   }
 
@@ -598,6 +652,8 @@
     $("#notice_ack").addEventListener("change", () => clearError("notice_ack"));
     $("#btn-zip").addEventListener("click", () => download(state.record.zip_name));
     $("#btn-share").addEventListener("click", share);
+    $("#btn-direct").addEventListener("click", sendDirect);
+    window.addEventListener("online", () => { if (!$("#result").hidden && !$("#btn-direct").hidden) sendDirect(); });
     document.querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => download(b.dataset.file)));
     $("#btn-new").addEventListener("click", newForm);
     $("#btn-new-sent").addEventListener("click", startFresh);
